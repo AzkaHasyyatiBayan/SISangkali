@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Petugas {
+  id        String           @id @default(uuid())
+  nama      String
+  nip       String?          @unique
+  role      String?
+  kegiatan  KegiatanPetugas[]
+  data      KegiatanData[]   // ← INI YANG KURANG! Relasi balik ke KegiatanData
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model Desa {
+  id        String           @id @default(uuid())
+  nama      String           @unique
+  kecamatan String?
+  data      KegiatanData[]
+  createdAt DateTime         @default(now())
+}
+
+model Kegiatan {
+  id          String           @id @default(uuid())
+  nama        String
+  slug        String           @unique
+  deskripsi   String?
+  config      Json?
+  petugas     KegiatanPetugas[]
+  data        KegiatanData[]
+  autoCleanup AutoCleanup?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model KegiatanPetugas {
+  id          String    @id @default(uuid())
+  kegiatanId  String
+  petugasId   String
+  kegiatan    Kegiatan  @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
+  petugas     Petugas   @relation(fields: [petugasId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  
+  @@unique([kegiatanId, petugasId])
+}
+
+model KegiatanData {
+  id          String    @id @default(uuid())
+  kegiatanId  String
+  desaId      String?
+  nik         String?
+  nama        String
+  data        Json
+  tanggal     DateTime  @default(now())
+  bulan       Int
+  tahun       Int
+  petugasId   String?
+  sumber      String    @default("manual")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  kegiatan    Kegiatan  @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
+  desa        Desa?     @relation(fields: [desaId], references: [id], onDelete: SetNull)
+  petugas     Petugas?  @relation(fields: [petugasId], references: [id], onDelete: SetNull)
+  
+  @@index([kegiatanId, bulan, tahun])
+  @@index([desaId, kegiatanId])
+  @@index([nik, kegiatanId])
+}
+
+model AutoCleanup {
+  id              String    @id @default(uuid())
+  kegiatanId      String    @unique
+  enabled         Boolean   @default(false)
+  retentionDays   Int       @default(30)
+  lastRun         DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  kegiatan        Kegiatan  @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
+}
+
+model SyncConfig {
+  id              String    @id @default(uuid())
+  kegiatanId      String
+  spreadsheetId   String
+  sheetName       String
+  serviceAccount  String
+  enabled         Boolean   @default(false)
+  lastSync        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}

@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Si Sangkali - Sistem Dashboard Kegiatan Puskesmas
 
-## Getting Started
+Sistem informasi dashboard untuk monitoring dan pengelolaan kegiatan kesehatan di Puskesmas Sangkali. Aplikasi ini dirancang untuk memfasilitasi pencatatan, analisis, dan pelaporan data kegiatan kesehatan masyarakat secara digital.
 
-First, run the development server:
+## Fitur Utama
+
+- Dashboard interaktif dengan visualisasi data real-time
+- Input data multi-metode (form manual, upload Excel, sinkronisasi Google Sheets)
+- Export laporan bulanan dalam format PDF dan Excel
+- Auto-cleanup data berdasarkan konfigurasi retensi
+- Manajemen data petugas dan wilayah desa
+- Antarmuka responsif dengan desain modern
+
+## Teknologi
+
+- **Frontend**: Next.js 14, React 18, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: PostgreSQL (Neon Cloud)
+- **ORM**: Prisma
+- **State Management**: Zustand
+- **Charts**: Recharts
+- **Export**: jsPDF, xlsx
+- **Integration**: Google Sheets API
+
+## Prasyarat
+
+Sebelum melakukan instalasi, pastikan lingkungan pengembangan telah memenuhi persyaratan berikut:
+
+- Node.js versi 18 atau lebih baru
+- PostgreSQL (lokal atau cloud - direkomendasikan Neon)
+- npm atau yarn package manager
+- Git
+
+## Instalasi
+
+### 1. Kloning Repositori
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd dashboard-sangkali
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Instalasi Dependensi
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Konfigurasi Environment
 
-## Learn More
+Salin file `.env.example` menjadi `.env.local` dan sesuaikan variabel lingkungan:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+# Database
+DATABASE_URL="postgresql://user:password@host:port/database?sslmode=require"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Google OAuth (Service Account)
+GOOGLE_CLIENT_EMAIL="your-service-account@project.iam.gserviceaccount.com"
+GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Application
+NEXT_PUBLIC_APP_NAME="Si Sangkali"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+AUTO_CLEANUP_RETENTION_DAYS=30
+```
 
-## Deploy on Vercel
+### 4. Setup Database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# Generate Prisma Client
+npm run db:generate
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Push schema ke database
+npm run db:push
+
+# Seed data awal (petugas, desa, kegiatan)
+npm run db:seed
+```
+
+### 5. Menjalankan Aplikasi
+
+```bash
+# Development mode
+npm run dev
+
+# Production build
+npm run build
+npm start
+```
+
+Aplikasi akan berjalan pada `http://localhost:3000`.
+
+## Konfigurasi Google Sheets
+
+Untuk mengaktifkan fitur sinkronisasi Google Sheets:
+
+1. Buat project di Google Cloud Console
+2. Enable Google Sheets API
+3. Buat Service Account dan download credentials JSON
+4. Share spreadsheet target ke email service account
+5. Masukkan kredensial ke `.env.local`
